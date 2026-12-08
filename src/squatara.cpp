@@ -23,6 +23,7 @@ static Adafruit_ST7789 display = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST);
 static ToF_Sensor tof_sensor(&Wire, 11, 0x30); // don't use default first! NOLINT(*-interfaces-global-init)
 static ToF_Sensor floor_sensor(&Wire, 12 /*, address -- defaults to 0x29 */); // NOLINT(*-interfaces-global-init)
 static bool tof_configured = false;
+static bool floor_configured = false;
 static Buzzer buzzer(A0, A5); // DEBUG LED on A5!
 
 // ST77XX_BLACK ST77XX_WHITE ST77XX_RED ST77XX_GREEN ST77XX_BLUE ST77XX_CYAN ST77XX_MAGENTA ST77XX_YELLOW ST77XX_ORANGE
@@ -174,8 +175,8 @@ void setup()
     {
         Logger.debug("max distance: %lu mm\n", tof_sensor.max_mm);
     }
-    bool floor_sensor_configured = floor_sensor.configure();
-    if (!floor_sensor_configured)
+    floor_configured = floor_sensor.configure();
+    if (!floor_configured)
     {
         Logger.error("Floor sensor error!\n");
     }
@@ -189,7 +190,7 @@ void setup()
 #endif // SQUATARA_BUTTONS_H
     show_product_name();
     show_build();
-    show_errors(tof_configured, floor_sensor_configured);
+    show_errors(tof_configured, floor_configured);
     digitalWrite(TFT_BACKLITE, HIGH);
     Logger.debug("POWER_SWITCH GPIO valid wakeup source: %u\n", esp_sleep_is_valid_wakeup_gpio(POWER_SWITCH)); // GPIO 5 is OK!
 #ifdef SQUATARA_CLI_COMMANDS_H
@@ -450,7 +451,7 @@ void loop()
     if (now_millis >= next_time_millis)
     {
         next_time_millis = now_millis + interval_ms;
-        if (tof_configured)
+        if (tof_configured && floor_configured)
         {
             // these should only be recalculated when preferences change (to avoid wasted cycles)
             auto buzzer_millis = static_cast<unsigned long>(preferences.getFloat(BUZZTIME_KEY) * 1000 /* ms in sec */);
