@@ -79,7 +79,7 @@ static void release_deep_sleep()
     Wire.begin(SDA, SCL);
 }
 
-static void show_wakeup_cause(int16_t x=0, int16_t y=75)
+[[ maybe_unused ]] static void show_wakeup_cause([[ maybe_unused ]] int16_t x=0, int16_t y=75)
 {
     char buf[40];
 
@@ -100,7 +100,7 @@ static void show_wakeup_cause(int16_t x=0, int16_t y=75)
         default:
             break;
     }
-    snprintf(buf, sizeof(buf)-1, "%s  [%u]", cause_str, cause);
+    snprintf(buf, sizeof(buf)-1, "%s  [%u]", cause_str, static_cast<unsigned>(cause));
     Logger.info("Wakeup: %s\n", buf);
     canvas.setFont(&FreeMono9pt7b);
     canvas.setTextColor(ST77XX_GREEN);
