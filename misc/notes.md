@@ -4,8 +4,8 @@
 
     esptool -p <port> chip-id
 
-    esptool -p <port read-flash 0x9000 20480 ~/tmp/nvs
+    esptool -p <port> read-flash 0x9000 20480 ~/tmp/nvs
 
-    hd ~/tmp/nvs|less
+    hexdump -C ~/tmp/nvs|less
 
-    esptool -p <port erase-region 0x9000 20480
+    esptool -p <port> erase-region 0x9000 20480
