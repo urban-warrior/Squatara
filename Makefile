@@ -2,7 +2,7 @@
 
 .DEFAULT: squatara
 
-.PHONY: upload clean
+.PHONY: squatara upload clean
 
 squatara:
 	pio run -e feather_esp32s3_revtft
