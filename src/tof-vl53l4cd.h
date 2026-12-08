@@ -83,13 +83,6 @@ public:
             ret = this->VL53L4CD_GetResult(&range_result); // Read measured distance. range_status = 0 means valid data
             if (ret == VL53L4CD_ERROR_NONE)
             {
-                char buf[100];
-
-                snprintf(buf, sizeof(buf) - 1, "[0x%02x] Status = %3u, Distance = %5u mm, Signal = %6u kbps/spad\r\n",
-                         this->addr,
-                         range_result.range_status,
-                         range_result.distance_mm,
-                         range_result.signal_per_spad_kcps);
                 if (range_result.range_status == range_valid)
                 {
                     // apparently good range!
@@ -100,7 +93,7 @@ public:
                     if (range_result.range_status == signal_fail || range_result.range_status == phase_fail ||
                         range_result.range_status == beyond_ambiguous_max)
                     {
-                        return static_cast<int16_t>(max_mm);
+                        return static_cast<int32_t>(max_mm);
                     }
                     else
                     {
