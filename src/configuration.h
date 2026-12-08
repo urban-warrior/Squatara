@@ -4,6 +4,6 @@
 #define BUILD_TIMESTAMP  __DATE__ "+" __TIME__ "\n"
 
 #define BUILD_STAMP "Squatara " BUILD_TIMESTAMP
-constexpr const char *_HOSTNAME_ = "squatara";
+constexpr const char *_hostname_ = "squatara";
 
 #endif // CONFIGURATION_H_
