@@ -34,7 +34,9 @@ static void cli_enable_detect()
             Logger.debug("%02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x\n",
                 buffer[0], buffer[1], buffer[2], buffer[3], buffer[4], buffer[5], buffer[6], buffer[7],
                 buffer[8], buffer[9], buffer[10], buffer[11], buffer[12], buffer[13], buffer[14], buffer[15]);
-            auto sentinel = static_cast<uint32_t>(buffer[15] << 24 | buffer[14] << 16 | buffer[13] << 8 | buffer[12]);
+            // widen before shifting: (uint8_t)0xde << 24 overflows a signed int (undefined behaviour)
+            auto sentinel = (static_cast<uint32_t>(buffer[15]) << 24) | (static_cast<uint32_t>(buffer[14]) << 16) |
+                                      (static_cast<uint32_t>(buffer[13]) << 8) | static_cast<uint32_t>(buffer[12]);
             // Data is now populated in buffer as raw binary
             Logger.debug("NVS: %p\n", reinterpret_cast<void *>(target_partition->address));
             if (sentinel == 0xdeadbeef)
@@ -47,7 +49,7 @@ static void cli_enable_detect()
         }
         else
         {
-            Logger.debug("esp_partition_read() error: %u\n", err);
+            Logger.debug("esp_partition_read() error: %d\n", static_cast<int>(err));
         }
     }
 
