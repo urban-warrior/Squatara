@@ -28,7 +28,7 @@ bool inline try_start_serial(const char *start_msg, int wait_secs=2)
     delay(250); // wait just a bit to make sure everything is settled
     Serial.println(start_msg);
 
-    return true;
+    return static_cast<bool>(Serial); // report whether a host is actually connected
 }
 
 #endif  // TRYSTARTSERIAL_H_
