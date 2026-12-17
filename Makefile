@@ -1,22 +1,27 @@
 # convenience Makefile for PlatformIO project
 
-.DEFAULT: squatara
+ENV ?= feather_esp32s3_revtft
+PIO ?= pio
 
-.PHONY: squatara upload clean
+.DEFAULT_GOAL := squatara
+
+.PHONY: squatara upload clean help
 
 squatara:
-	pio run -e feather_esp32s3_revtft
+	$(PIO) run -e $(ENV)
 
 upload:
-	@if [ -z "$(PORT)" ];then \
-		echo "Must specify PORT=<port device> to upload"; \
-		exit 1; \
-	fi
+	$(if $(strip $(PORT)),,$(error Must specify PORT=<device port> to upload))
 	#@if ! esptool -p $(PORT) chip-id;then \
 	#	echo "Bad port '$(PORT)'"; \
 	#	exit 2; \
 	#fi
-	pio run -t upload --upload-port $(PORT)
+	$(PIO) run -e $(ENV) -t upload --upload-port $(PORT)
 
 clean:
-	pio run -t clean
+	$(PIO) run -e $(ENV) -t clean
+
+help:
+	@printf "%s\n" "make -- build squatara (default target)"
+	@printf "%s\n" "make upload PORT=<port> -- upload code to device on port"
+	@printf "%s\n" "make clean -- clean for complete build"
