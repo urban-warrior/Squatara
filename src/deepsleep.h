@@ -47,6 +47,7 @@ static void initiate_deep_sleep(unsigned long delay_ms, const char *msg, uint16_
     gpio_deep_sleep_hold_en();
     // normally watching for "power switch" to go on, so notice when it goes HIGH
     // if "power switch" is on, need to wait for it to be off, so notice when it goes LOW
+    // watching switch in both states, so setting a wakeup timer is not needed
     if (esp_sleep_enable_ext0_wakeup(POWER_SWITCH, !digitalRead(POWER_SWITCH) ? HIGH : LOW))
     {
         Logger.error("%s(): ERROR\n", __func__);
