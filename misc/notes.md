@@ -6,6 +6,6 @@
 
     esptool -p <port> read-flash 0x9000 20480 ~/tmp/nvs
 
-    hexdump -C ~/tmp/nvs|less
+    hexdump -v -C ~/tmp/nvs|less
 
     esptool -p <port> erase-region 0x9000 20480
