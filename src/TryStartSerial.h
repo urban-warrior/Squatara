@@ -1,6 +1,8 @@
 #ifndef TRYSTARTSERIAL_H_
 #define TRYSTARTSERIAL_H_
 
+#include <Arduino.h>
+
 #ifndef LED_BUILTIN
 #define LED_BUILTIN -1
 #endif  // !LED_BUILTIN
@@ -17,13 +19,12 @@ bool inline try_start_serial(const char *start_msg, int wait_secs=2)
         if constexpr (LED_BUILTIN >= 0)digitalWrite(LED_BUILTIN, LOW);
         delay(100);
     }
-    int count=0;
-
     Serial.begin(115200);
-    while (!Serial && count < wait_secs)
+    unsigned long max_time=millis() + wait_secs * 1000;
+
+    while (!Serial && millis() < max_time)
     {
-        ++count;
-        delay(1000);
+        delay(10);  // poll again after a short time...
     }
     delay(250); // wait just a bit to make sure everything is settled
     Serial.println(start_msg);
