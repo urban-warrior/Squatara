@@ -1,41 +1,41 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
+"""Periodically read State of Charge (SoC) JSON from Squatara over its serial CLI.
+"""
 
 import argparse
 import time
 import serial
 
-def run_periodic_command( args):
-    # the following 4 could be converted to commandline arguments if desired
-    baudrate = 115200
-    command ="soc\r\n"
-    interval = 10  # seconds
-    timeout = 4  # seconds
-    port =args.port
+
+
+def run_periodic_command(args):
     """Sends a command to a serial port periodically and echoes the output."""
+    CLI_PROMPT = b"#> "  # libcli CLI_PROMPT
+    COMMAND = b"soc\r\n"
     try:
-        with serial.Serial(port, baudrate, timeout=timeout) as ser:
-            print(f"Connected to {port} at {baudrate}")
+        with serial.Serial(args.port, args.baudrate, timeout=args.timeout) as ser:
+            print(f"Connected to {args.port} at {args.baudrate}")
             # Wait a moment for the device to initialize
             time.sleep(1)
 
-            ser.write("\r\n".encode("utf-8"))  #stimulate prompt
+            ser.write(b"\r\n")  #stimulate prompt
             while True:
-                _ = ser.read_until(b"#>\n")  # wait for prompt (and discard)
+                _ = ser.read_until(CLI_PROMPT + b"\n")  # wait for prompt (and discard)
                 # Send the command (encode string to bytes)
-                ser.write(command.encode("utf-8"))
-                if args.debug: print(f"\n[Sent]: {command.strip()}")
+                ser.write(COMMAND)
+                if args.debug: print(f"\n[Sent]: {COMMAND.strip()}", flush=True)
 
                 # Read the response from the device
                 _ = ser.read_until(b"\n")  # await command echo (and discard)
                 response = ser.read_until(b"\n")
                 if response:
                     decoded_response = response.decode("utf-8", errors="replace").strip()
-                    print(f"{decoded_response}")
+                    print(f"{decoded_response}", flush=True)
                 else:
-                    print(f"No response received {timeout} secs!")
+                    print(f"No response received {args.timeout} secs!", flush-True)
 
                 # Wait for the specified interval before the next execution
-                time.sleep(interval)
+                time.sleep(args.interval)
 
     except serial.SerialException as e:
         print(f"Serial error: {e}")
@@ -45,8 +45,14 @@ def run_periodic_command( args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Read State of Charge (SoC) from Squatara (must enable CLI)")
-    parser.add_argument("-p", "--port", required=True)
+    parser.add_argument("-p", "--port", required=True, help="device serial port")
+    DEFAULT_BAUDRATE = 115200
+    parser.add_argument("-b", "--baudrate", type=int, default=DEFAULT_BAUDRATE, help=f"[{DEFAULT_BAUDRATE}]")
+    DEFAULT_INTERVAL = 10.0
+    parser.add_argument("-i", "--interval", type=float, default=DEFAULT_INTERVAL,
+                        help=f"seconds between readings [{DEFAULT_INTERVAL}]")
+    DEFAULT_TIMEOUT = 4.0
+    parser.add_argument("-t", "--timeout", type=float, default=DEFAULT_TIMEOUT,
+                        help=f"serial read timeout in seconds [{DEFAULT_TIMEOUT}]")
     parser.add_argument("-d", "--debug", action="store_true")
-    args = parser.parse_args()
-
-    run_periodic_command(args)
+    run_periodic_command(parser.parse_args())
